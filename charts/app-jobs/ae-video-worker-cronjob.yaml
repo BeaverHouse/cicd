@@ -1,0 +1,46 @@
+# AE Check video worker: searches YouTube for every boss's newest clear videos and reads each one's party
+# from its description, party screen or battle cards.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ae-video-worker-cronjob
+spec:
+  # KST 07:00 on Mondays. Weekly, as each run spends three YouTube searches per boss; clear of the BA jobs
+  # and of the monthly reboot window (KST 03:00-05:00 on the 1st).
+  timeZone: "Asia/Seoul"
+  schedule: "0 7 * * 1"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      completions: 1
+      template:
+        metadata:
+          labels:
+            app: ae-video-worker
+        spec:
+          restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-secret
+          containers:
+            - name: ae-video-worker
+              image: ghcr.io/beaverhouse/ae-video-worker:bdd98935
+              imagePullPolicy: IfNotPresent
+              envFrom:
+                - secretRef:
+                    name: ae-worker-secret
+              env:
+                - name: GO_ENV
+                  value: "production"
+                - name: AECHECK_CDN_URL
+                  value: "https://axpzmkynkrby.objectstorage.ap-chuncheon-1.oci.customer-oci.com/p/WOe73nZC_Vi-pYvaZmBCV_V5zyOue4771mOMK5V2Urdq5GFpoD3__SBU-QRKFyTN/n/axpzmkynkrby/b/austin-oracle-bucket/o/aecheck"
+              # CPU-bound frame matching (ffmpeg + portrait matching); a local run peaked at 237 MiB.
+              resources:
+                requests:
+                  cpu: "200m"
+                  memory: "256Mi"
+                limits:
+                  cpu: "1"
+                  memory: "1Gi"
