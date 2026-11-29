@@ -5,10 +5,10 @@ kind: CronJob
 metadata:
   name: ae-video-worker-cronjob
 spec:
-  # KST 07:00 on Mondays. Weekly, as each run spends three YouTube searches per boss; clear of the BA jobs
-  # and of the monthly reboot window (KST 03:00-05:00 on the 1st).
+  # KST 07:00 daily. Each run searches a seventh of the bosses, one YouTube search each, sharing the API key
+  # with the BA jobs; clear of them and of the monthly reboot window (KST 03:00-05:00 on the 1st).
   timeZone: "Asia/Seoul"
-  schedule: "0 7 * * 1"
+  schedule: "0 7 * * *"
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 600
   successfulJobsHistoryLimit: 2
