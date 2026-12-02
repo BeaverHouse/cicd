@@ -7,6 +7,25 @@ on:
         description: "Repository name to clone"
         required: true
         type: string
+      ref:
+        description: "Branch, tag or commit to build (default branch when empty)"
+        type: string
+  # Lets a repository build itself on its own events:
+  # uses: BeaverHouse/cicd/.github/workflows/docker-build.yml@main
+  workflow_call:
+    inputs:
+      repository:
+        description: "Repository name to clone"
+        required: true
+        type: string
+      ref:
+        description: "Branch, tag or commit to build (default branch when empty)"
+        type: string
+    secrets:
+      GH_PAT_ORGANIZATION:
+        required: true
+      GITLAB_TOKEN:
+        required: false
 
 env:
   REGISTRY: ghcr.io
@@ -24,6 +43,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ${{ env.ORGANIZATION }}/${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
           token: ${{ secrets.GH_PAT_ORGANIZATION }}
 
       - name: Get short commit SHA
@@ -42,6 +62,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ${{ env.ORGANIZATION }}/${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
           token: ${{ secrets.GH_PAT_ORGANIZATION }}
 
       - name: Set up Docker Buildx
@@ -86,6 +107,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ${{ env.ORGANIZATION }}/${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
           token: ${{ secrets.GH_PAT_ORGANIZATION }}
 
       - name: Set up Docker Buildx
@@ -152,37 +174,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          repository: ${{ env.ORGANIZATION }}/cicd
           token: ${{ secrets.GH_PAT_ORGANIZATION }}
 
-      - name: Extract service name
-        id: service-name
+      # A values file names the image it deploys, so the image finds its own tag.
+      - name: Find values files that deploy the image
+        id: values-files
         run: |
-          SERVICE_NAME=$(echo "${{ inputs.repository }}" | sed 's/^tinyclover-//')
-          echo "service=${SERVICE_NAME}" >> $GITHUB_OUTPUT
+          IMAGE="${REGISTRY}/${ORGANIZATION,,}/${{ inputs.repository }}"
+          FILES=$(grep -lE "^\s*repository: \"?${IMAGE}\"?\s*$" charts/app-*/values/*.yaml | xargs)
+          echo "image=${IMAGE}" >> $GITHUB_OUTPUT
+          echo "files=${FILES}" >> $GITHUB_OUTPUT
+          if [ -z "${FILES}" ]; then
+            echo "No values file deploys ${IMAGE}, skipping update"
+          fi
 
       # yq is installed in Ubuntu runner by default
 
-      - name: Check if service exists in values
-        id: check-service
-        run: |
-          if yq eval '. | has("${{ steps.service-name.outputs.service }}")' charts/app-tiny-clover/values/oke.yaml | grep -q "true"; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-          else
-            echo "exists=false" >> $GITHUB_OUTPUT
-            echo "Service '${{ steps.service-name.outputs.service }}' not found in values.yaml, skipping update"
-          fi
-
       - name: Update image tag
-        if: steps.check-service.outputs.exists == 'true'
+        if: steps.values-files.outputs.files != ''
+        env:
+          IMAGE: ${{ steps.values-files.outputs.image }}
+          SHA: ${{ needs.generate-sha.outputs.sha }}
         run: |
-          yq eval '.${{ steps.service-name.outputs.service }}.image.tag = "${{ needs.generate-sha.outputs.sha }}"' -i charts/app-tiny-clover/values/oke.yaml
-          echo "Updated ${{ steps.service-name.outputs.service }} tag to ${{ needs.generate-sha.outputs.sha }}"
+          for FILE in ${{ steps.values-files.outputs.files }}; do
+            yq eval '(.[] | select(.image.repository == strenv(IMAGE)) | .image.tag) = strenv(SHA)' -i "${FILE}"
+          done
+          echo "Updated ${{ inputs.repository }} tag to ${SHA}"
 
       - name: Commit and push changes
-        if: steps.check-service.outputs.exists == 'true'
+        if: steps.values-files.outputs.files != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add charts/app-tiny-clover/values/oke.yaml
-          git commit -m "Update ${{ steps.service-name.outputs.service }} image tag to ${{ needs.generate-sha.outputs.sha }}"
+          git add ${{ steps.values-files.outputs.files }}
+          git commit -m "Update ${{ inputs.repository }} image tag to ${{ needs.generate-sha.outputs.sha }}"
           git push

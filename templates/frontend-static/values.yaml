@@ -1,0 +1,77 @@
+# Default values for frontend-static.
+
+replicaCount: 2
+
+# A rollout starts the new pod before it stops an old one, so the site keeps
+# its full replica count throughout.
+strategy:
+  rollingUpdate:
+    maxUnavailable: 0
+    maxSurge: 1
+
+image:
+  repository: nginx
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  # The port the image listens on; the Service exposes the same one.
+  port: 8080
+
+# Sized from a load test of the nginx image: 12Mi idle, 15Mi and 0.23 core at
+# 220 requests per second.
+resources:
+  limits:
+    cpu: 200m
+    memory: 64Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+
+# The image writes its settings into the static files when the container
+# starts, so a changed value reaches the site only through a new pod. A change
+# to `env` rolls the Deployment by itself; a changed secret needs a restart.
+
+# Settings given as plain environment variables.
+env: []
+# - name: NEXT_PUBLIC_API_URL
+#   value: "https://api.example.com"
+
+# Settings read from the external secret store. Every key becomes an
+# environment variable.
+externalSecret:
+  enabled: false
+  data:
+    []
+    # - secretKey: "NEXT_PUBLIC_CDN_URL"
+    #   remoteRef:
+    #     key: "CDN_URL"
+
+# Gateway API - HTTPRoute configuration
+httproute:
+  enabled: false
+  hostnames:
+    - chart-example.local
+  annotations: {}
+  # HTTPS listeners that serve the site.
+  parentRefs:
+    - name: chart-example-gateway
+      sectionName: https-chart-example
+  # HTTP listeners whose requests are redirected to HTTPS. Leave empty for no
+  # redirect route.
+  redirectParentRefs: []

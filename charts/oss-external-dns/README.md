@@ -19,6 +19,17 @@ Currently, it is deployed on the cloud cluster, but it can be deployed on any ot
 
 - `haulrest.me`
 - `tinyclover.com`
+- `batorment.com` (apex instance)
+
+## Apex Instance
+
+A second release, `external-dns-apex`, manages records at a zone apex such as `batorment.com`. It exists because of the TXT prefix:
+
+- ExternalDNS puts the prefix in front of the first label of a record's name. With `oke-external-dns-`, the ownership record of `batorment.com` would be `oke-external-dns-a-batorment.com`, a name outside the zone, so the apex record would be created without an owner and never updated or removed.
+- A prefix that ends in the record type and a period, `oke-external-dns-%{record_type}.`, keeps it inside: `oke-external-dns-a.batorment.com`.
+- The prefix of a running instance cannot change, because every record it already owns would lose its owner.
+
+The apex instance reads `values/values-oke.yaml` and then `values/values-oke-apex.yaml`, and uses the AWS credentials secret of the first instance. Add further apex domains to its `domainFilters`. The AWS credentials must be allowed to change every listed hosted zone.
 
 ## How to use
 
