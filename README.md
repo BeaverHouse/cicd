@@ -158,7 +158,7 @@ The [backend-go](templates/backend-go/) chart provides:
 
 1. Create `charts/app-<name>/Chart.yaml` with the [frontend-static](templates/frontend-static/) chart as a dependency, and `charts/app-<name>/values/oke.yaml` with the image, settings and hostname. [app-batorment](charts/app-batorment/) is the example.
 2. Add an HTTPS listener for the hostname, and an HTTP one for the redirect, to the Gateway in `charts/app-tiny-clover/templates/gateway.yaml`. cert-manager issues the certificate named in the listener.
-3. Make sure ExternalDNS manages the domain, or create the record by hand for a zone apex such as `example.com`. See [oss-external-dns](charts/oss-external-dns/README.md).
+3. Make sure an ExternalDNS instance manages the domain. See [oss-external-dns](charts/oss-external-dns/README.md); a zone apex such as `example.com` belongs to the apex instance.
 4. Add `argocd/applicationsets/app-<name>.yaml`, with the `custom-image` namespace label so that the GHCR pull secret is created.
 5. Call the build workflow from the frontend's repository, as shown in [CI/CD Pipeline](#cicd-pipeline).
 
