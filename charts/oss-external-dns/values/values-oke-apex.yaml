@@ -4,6 +4,9 @@
 domainFilters:
   - "batorment.com"
 
+# Each instance marks the records it owns with an identifier of its own.
+txtOwnerId: oke-apex
+
 serviceAccount:
   name: external-dns-apex
 
