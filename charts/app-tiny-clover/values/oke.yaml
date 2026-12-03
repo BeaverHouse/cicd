@@ -460,7 +460,7 @@ llmwiki-bot:
     type: Recreate
   image:
     repository: ghcr.io/beaverhouse/llmwiki-bot
-    tag: "e0916747"
+    tag: "a9a18193"
   nameOverride: "llmwiki-bot"
   fullnameOverride: "llmwiki-bot"
   service:
