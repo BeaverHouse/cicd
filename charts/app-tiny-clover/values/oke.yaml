@@ -54,7 +54,7 @@ ae-analyzer:
   enabled: true
   image:
     repository: ghcr.io/beaverhouse/tinyclover-ae-analyzer
-    tag: "76dcfc32"
+    tag: "7a92e941"
   nameOverride: "ae-analyzer"
   fullnameOverride: "ae-analyzer"
   service:
