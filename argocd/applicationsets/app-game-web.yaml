@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: app-game-web
+  namespace: argo-project
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - name: oke
+            project: cloud
+            valuesFile: oke.yaml
+            cluster: oke
+  template:
+    metadata:
+      name: "game-web-{{ .name }}"
+      labels:
+        app.kubernetes.io/name: "game-web"
+        app.kubernetes.io/part-of: game-web
+        app.kubernetes.io/cluster: "{{ .name }}"
+    spec:
+      project: "{{ .project }}"
+      source:
+        repoURL: https://github.com/BeaverHouse/cicd.git
+        targetRevision: main
+        path: charts/app-game-web
+        helm:
+          valueFiles:
+            - values/{{ .valuesFile }}
+      destination:
+        name: "{{ .cluster }}"
+        namespace: game-web
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        managedNamespaceMetadata:
+          labels:
+            custom-image: "true"
+        syncOptions:
+          - CreateNamespace=true

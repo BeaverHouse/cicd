@@ -1,0 +1,12 @@
+apiVersion: v2
+name: app-game-web
+description: Umbrella chart for the game sites' web frontends
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+
+dependencies:
+  - name: frontend-static
+    alias: batorment-web
+    version: "0.1.0"
+    repository: "file://../../templates/frontend-static"

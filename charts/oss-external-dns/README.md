@@ -20,6 +20,12 @@ Currently, it is deployed on the cloud cluster, but it can be deployed on any ot
 - `haulrest.me`
 - `tinyclover.com`
 
+## Zone Apex Records
+
+A record at a zone apex such as `batorment.com` is made by hand in Route 53: one A record with the Gateway's load balancer address (`kubectl get gateway api-gateway -n tiny-clover`). The address stays until the load balancer itself is made again, and the record must then be changed by hand too.
+
+ExternalDNS cannot own such a record here. It puts the prefix in front of the first label of a record's name, so with `oke-external-dns-` the ownership record of `batorment.com` would be `oke-external-dns-a-batorment.com`, a name outside the zone. The prefix of a running instance cannot change either, because every record it already owns would lose its owner.
+
 ## How to use
 
 ExternalDNS reads hostnames directly from the `spec.hostnames` field of an HTTPRoute — no annotation is required.

@@ -11,5 +11,6 @@ This configuration is deployed via Argo CD ApplicationSet.
 
 - `api.tinyclover.com`
 - `llm.tinyclover.com`
+- `batorment.com`
 
 These domains are managed by ExternalDNS with AWS Route 53 integration.

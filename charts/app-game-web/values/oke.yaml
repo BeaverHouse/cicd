@@ -1,0 +1,41 @@
+# OKE (Oracle Kubernetes Engine) cluster configuration
+# Values equal to frontend-static's defaults are left out.
+
+global:
+  imagePullSecrets:
+    - name: ghcr-secret
+batorment-web:
+  nameOverride: "batorment-web"
+  fullnameOverride: "batorment-web"
+  image:
+    repository: ghcr.io/beaverhouse/bluearchive-torment-front
+    # Set by the build workflow.
+    tag: ""
+  env:
+    - name: NEXT_PUBLIC_API_URL
+      value: "https://api.tinyclover.com"
+    - name: NEXT_PUBLIC_LLM_BASE_URL
+      value: "https://llm.tinyclover.com"
+    - name: NEXT_PUBLIC_GA_ID
+      value: "G-ESTY3K6RXR"
+  externalSecret:
+    enabled: true
+    data:
+      - secretKey: "NEXT_PUBLIC_SERVICE_TOKEN"
+        remoteRef:
+          key: "BA_ANALYZER_SERVICE_TOKEN"
+      - secretKey: "NEXT_PUBLIC_CDN_URL"
+        remoteRef:
+          key: "SUPABASE_PUBLIC_S3_CDN_URL"
+  httproute:
+    enabled: true
+    hostnames:
+      - batorment.com
+    parentRefs:
+      - name: api-gateway
+        namespace: tiny-clover
+        sectionName: https-batorment
+    redirectParentRefs:
+      - name: api-gateway
+        namespace: tiny-clover
+        sectionName: http-batorment

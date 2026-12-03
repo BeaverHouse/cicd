@@ -71,6 +71,7 @@ graph TD
 │   └── applicationsets/   # Argo CD ApplicationSets (multi-cluster)
 ├── charts/
 │   ├── app-clustersecrets/  # Cluster-wide secret management
+│   ├── app-game-web/        # Game sites' web frontends (BA Torment)
 │   ├── app-jobs/            # Background jobs (CronJob, Job)
 │   ├── app-tiny-clover/     # Application suite
 │   ├── oss-argocd/          # Argo CD configuration
@@ -82,7 +83,9 @@ graph TD
 │   ├── oss-metrics-server/  # Kubernetes metrics
 │   └── oss-nginx-gateway/   # NGINX Gateway Fabric
 ├── docs/                  # Historical setup documentation
-└── templates/backend-go/  # Shared Helm chart for backend services
+└── templates/
+    ├── backend-go/        # Shared Helm chart for backend services
+    └── frontend-static/   # Shared Helm chart for static web frontends
 ```
 
 ## Key Patterns
@@ -112,8 +115,24 @@ GitHub Actions workflow (`docker-build.yml`) handles:
 
 1. Multi-architecture Docker builds (AMD64 + ARM64)
 2. Push to GHCR (`ghcr.io/beaverhouse/<repo>`)
-3. Auto-update Helm values with new image tags
+3. Auto-update Helm values with new image tags: every `charts/app-*/values/*.yaml` block whose `image.repository` is the built image gets the new `image.tag`
 4. Argo CD detects the change and syncs automatically
+
+Run it by hand with the repository name, or let a repository build itself on its own events by calling it as a reusable workflow:
+
+```yaml
+jobs:
+  docker-build:
+    permissions:
+      contents: write
+      packages: write
+    uses: BeaverHouse/cicd/.github/workflows/docker-build.yml@main
+    with:
+      repository: ${{ github.event.repository.name }}
+      ref: ${{ github.sha }}
+    secrets:
+      GH_PAT_ORGANIZATION: ${{ secrets.GH_PAT_ORGANIZATION }}
+```
 
 ## Quick Start
 
@@ -135,6 +154,14 @@ The [backend-go](templates/backend-go/) chart provides:
 - Gateway API HTTPRoute
 - HPA configuration
 
+### Creating a New Static Web Frontend
+
+1. Create `charts/app-<name>/Chart.yaml` with the [frontend-static](templates/frontend-static/) chart as a dependency, and `charts/app-<name>/values/oke.yaml` with the image, settings and hostname. [app-game-web](charts/app-game-web/) is the example; a further site of a product that has a chart is one more dependency in it.
+2. Add an HTTPS listener for the hostname, and an HTTP one for the redirect, to the Gateway in `charts/app-tiny-clover/templates/gateway.yaml`. cert-manager issues the certificate named in the listener.
+3. Make sure ExternalDNS manages the domain, or create the record by hand for a zone apex such as `example.com`. See [oss-external-dns](charts/oss-external-dns/README.md).
+4. Add `argocd/applicationsets/app-<name>.yaml`, with the `custom-image` namespace label so that the GHCR pull secret is created.
+5. Call the build workflow from the frontend's repository, as shown in [CI/CD Pipeline](#cicd-pipeline).
+
 ### Deployment Order (Bootstrap)
 
 For a fresh cluster setup:
@@ -154,3 +181,4 @@ For a fresh cluster setup:
 | ------------------ | ---------------------------------------------------- |
 | `*.haulrest.me`    | Personal domain & services                           |
 | `*.tinyclover.com` | Tiny Clover services, usually used as public product |
+| `batorment.com`    | BA Torment web frontend                              |
