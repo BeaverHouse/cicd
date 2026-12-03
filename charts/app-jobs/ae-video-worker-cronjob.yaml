@@ -26,7 +26,7 @@ spec:
             - name: ghcr-secret
           containers:
             - name: ae-video-worker
-              image: ghcr.io/beaverhouse/ae-video-worker:8ceb5d21
+              image: ghcr.io/beaverhouse/ae-video-worker:7a92e941
               imagePullPolicy: IfNotPresent
               envFrom:
                 - secretRef:
