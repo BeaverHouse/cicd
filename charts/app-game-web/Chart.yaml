@@ -1,6 +1,6 @@
 apiVersion: v2
-name: app-games
-description: Umbrella chart for the game fan sites
+name: app-game-web
+description: Umbrella chart for the game sites' web frontends
 type: application
 version: 0.1.0
 appVersion: "0.1.0"

@@ -71,7 +71,7 @@ graph TD
 │   └── applicationsets/   # Argo CD ApplicationSets (multi-cluster)
 ├── charts/
 │   ├── app-clustersecrets/  # Cluster-wide secret management
-│   ├── app-games/           # Game fan sites (BA Torment web frontend)
+│   ├── app-game-web/        # Game sites' web frontends (BA Torment)
 │   ├── app-jobs/            # Background jobs (CronJob, Job)
 │   ├── app-tiny-clover/     # Application suite
 │   ├── oss-argocd/          # Argo CD configuration
@@ -156,7 +156,7 @@ The [backend-go](templates/backend-go/) chart provides:
 
 ### Creating a New Static Web Frontend
 
-1. Create `charts/app-<name>/Chart.yaml` with the [frontend-static](templates/frontend-static/) chart as a dependency, and `charts/app-<name>/values/oke.yaml` with the image, settings and hostname. [app-games](charts/app-games/) is the example; a further site of a product that has a chart is one more dependency in it.
+1. Create `charts/app-<name>/Chart.yaml` with the [frontend-static](templates/frontend-static/) chart as a dependency, and `charts/app-<name>/values/oke.yaml` with the image, settings and hostname. [app-game-web](charts/app-game-web/) is the example; a further site of a product that has a chart is one more dependency in it.
 2. Add an HTTPS listener for the hostname, and an HTTP one for the redirect, to the Gateway in `charts/app-tiny-clover/templates/gateway.yaml`. cert-manager issues the certificate named in the listener.
 3. Make sure ExternalDNS manages the domain, or create the record by hand for a zone apex such as `example.com`. See [oss-external-dns](charts/oss-external-dns/README.md).
 4. Add `argocd/applicationsets/app-<name>.yaml`, with the `custom-image` namespace label so that the GHCR pull secret is created.
