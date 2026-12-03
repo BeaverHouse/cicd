@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: app-batorment
+  name: app-games
   namespace: argo-project
 spec:
   goTemplate: true
@@ -15,23 +15,23 @@ spec:
             cluster: oke
   template:
     metadata:
-      name: "batorment-{{ .name }}"
+      name: "games-{{ .name }}"
       labels:
-        app.kubernetes.io/name: "batorment"
-        app.kubernetes.io/part-of: batorment
+        app.kubernetes.io/name: "games"
+        app.kubernetes.io/part-of: games
         app.kubernetes.io/cluster: "{{ .name }}"
     spec:
       project: "{{ .project }}"
       source:
         repoURL: https://github.com/BeaverHouse/cicd.git
         targetRevision: main
-        path: charts/app-batorment
+        path: charts/app-games
         helm:
           valueFiles:
             - values/{{ .valuesFile }}
       destination:
         name: "{{ .cluster }}"
-        namespace: batorment
+        namespace: games
       syncPolicy:
         automated:
           prune: true

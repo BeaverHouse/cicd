@@ -4,7 +4,7 @@
 global:
   imagePullSecrets:
     - name: ghcr-secret
-web:
+batorment-web:
   nameOverride: "batorment-web"
   fullnameOverride: "batorment-web"
   image:

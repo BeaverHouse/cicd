@@ -1,12 +1,12 @@
 apiVersion: v2
-name: app-batorment
-description: BA Torment web frontend
+name: app-games
+description: Umbrella chart for the game fan sites
 type: application
 version: 0.1.0
 appVersion: "0.1.0"
 
 dependencies:
   - name: frontend-static
-    alias: web
+    alias: batorment-web
     version: "0.1.0"
     repository: "file://../../templates/frontend-static"
