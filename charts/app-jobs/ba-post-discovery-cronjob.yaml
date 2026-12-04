@@ -25,7 +25,7 @@ spec:
             - name: ghcr-secret
           containers:
             - name: ba-post-discovery
-              image: ghcr.io/beaverhouse/ba-post-discovery:8e9e5b52
+              image: ghcr.io/beaverhouse/ba-post-discovery:d3966a05
               imagePullPolicy: IfNotPresent
               envFrom:
                 - secretRef:
