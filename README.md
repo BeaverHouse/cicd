@@ -37,6 +37,10 @@
 GitOps infrastructure repository for managing Kubernetes clusters with Argo CD.
 Manages multiple clusters (OKE Cloud, Home Server) using a declarative, Git-driven approach.
 
+## Public by Design
+
+This repository is public on purpose. It is the real configuration of the clusters I run, published to show my Kubernetes work and stack as they are. Nothing in it is a secret, and [AGENTS.md](AGENTS.md) holds the rule that keeps it so.
+
 ## Architecture Overview
 
 ```mermaid
