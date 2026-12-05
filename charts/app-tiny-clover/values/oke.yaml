@@ -140,7 +140,7 @@ data-aggregator:
   replicaCount: 2
   image:
     repository: ghcr.io/beaverhouse/tinyclover-data-aggregator
-    tag: "a916e28b"
+    tag: "687fb023"
   nameOverride: "data-aggregator"
   fullnameOverride: "data-aggregator"
   service:
