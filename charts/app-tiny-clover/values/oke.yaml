@@ -192,7 +192,7 @@ file-manager:
   enabled: true
   image:
     repository: ghcr.io/beaverhouse/tinyclover-file-manager
-    tag: "2b61bcaf"
+    tag: "ee020285"
   nameOverride: "file-manager"
   fullnameOverride: "file-manager"
   service:
