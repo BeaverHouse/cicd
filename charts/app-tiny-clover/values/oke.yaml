@@ -347,7 +347,7 @@ llm-client:
   enabled: true
   image:
     repository: ghcr.io/beaverhouse/tinyclover-llm-client
-    tag: "0443e50a"
+    tag: "fc8c92f9"
   nameOverride: "llm-client"
   fullnameOverride: "llm-client"
   service:
