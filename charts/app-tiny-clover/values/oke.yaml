@@ -258,7 +258,7 @@ food-manager:
   enabled: true
   image:
     repository: ghcr.io/beaverhouse/tinyclover-food-manager
-    tag: "6654f8ad"
+    tag: "493ff431"
   nameOverride: "food-manager"
   fullnameOverride: "food-manager"
   service:
