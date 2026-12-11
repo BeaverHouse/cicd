@@ -399,7 +399,7 @@ service-api:
   enabled: true
   image:
     repository: ghcr.io/beaverhouse/tinyclover-service-api
-    tag: "15d2f16f"
+    tag: "7dcee5af"
   nameOverride: "service-api"
   fullnameOverride: "service-api"
   service:
