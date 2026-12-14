@@ -10,7 +10,7 @@ batorment-web:
   image:
     repository: ghcr.io/beaverhouse/bluearchive-torment-front
     # Set by the build workflow.
-    tag: "21f256c2"
+    tag: "27a57788"
   env:
     - name: NEXT_PUBLIC_API_URL
       value: "https://api.tinyclover.com"
