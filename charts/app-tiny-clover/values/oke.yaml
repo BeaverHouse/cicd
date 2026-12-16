@@ -303,7 +303,7 @@ life-organizer:
   enabled: true
   image:
     repository: ghcr.io/beaverhouse/tinyclover-life-organizer
-    tag: "87bd0d86"
+    tag: "284fbd5b"
   nameOverride: "life-organizer"
   fullnameOverride: "life-organizer"
   service:
