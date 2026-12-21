@@ -453,7 +453,8 @@ llmwiki-bot:
   # connections to Slack and runs the wiki agent itself; nothing listens on a
   # port, so there is no route, no probe, and the Service the shared chart
   # renders goes unused. The image tag is kept current by the build workflow.
-  enabled: true
+  # Off until its wiki pull requests and issues follow the wiki's rules.
+  enabled: false
   # Two pods would both answer the same Slack events, so a rollout stops the
   # old pod before the new one starts; the new one finishes what was cut off.
   strategy:
