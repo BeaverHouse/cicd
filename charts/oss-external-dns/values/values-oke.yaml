@@ -17,6 +17,10 @@ serviceAccount:
   create: true
   name: external-dns
 
+# ExternalDNS reads the AWS key file only at startup, so changing this date after a key rotation restarts it.
+podAnnotations:
+  aws-credentials-rotated: "2026-12-22"
+
 extraArgs:
   - --aws-prefer-cname
   - --txt-prefix=oke-external-dns-
