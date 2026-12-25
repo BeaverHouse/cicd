@@ -395,6 +395,15 @@ llm-client:
       value: "http://bifrost.bifrost.svc.cluster.local:8080/v1"
     - name: GATEWAY_GOVERNANCE
       value: "bifrost"
+    # Sites whose pages may call the API.
+    - name: CORS_ALLOWED_ORIGINS
+      value: "https://tinyclover.com,https://aecheck.com,https://bluearchive-torment.netlify.app,https://batorment.com"
+    # Daily guest credit pool of each site, in dollars.
+    - name: GUEST_CREDIT_SITES
+      value: "https://bluearchive-torment.netlify.app=1.68"
+    # A site's new address draws on the pool of the address it replaces.
+    - name: GUEST_CREDIT_POOL_ALIASES
+      value: "https://batorment.com=https://bluearchive-torment.netlify.app"
 service-api:
   enabled: true
   image:
